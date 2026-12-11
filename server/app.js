@@ -1,8 +1,8 @@
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
-
+import { rateLimit } from "express-rate-limit";
+import mongoose from "mongoose";
 import "./config/env.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
@@ -54,6 +54,32 @@ app.get("/api/health", (req, res) => {
     message: "JobFlow API is running",
     timestamp: new Date().toISOString(),
   });
+});
+
+// Database readiness check
+app.get("/api/health/db", async (req, res) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({
+      success: false,
+      message: "Database is unavailable",
+    });
+  }
+
+  try {
+    await mongoose.connection.db.command({
+      ping: 1,
+    });
+
+    return res.status(200).json({
+      success: true,
+      message: "Database is healthy",
+    });
+  } catch {
+    return res.status(503).json({
+      success: false,
+      message: "Database is unavailable",
+    });
+  }
 });
 
 // Unknown routes

@@ -20,7 +20,16 @@ const startServer = async () => {
 
     server.on("error", async (error) => {
       console.error("HTTP server error:", error.message);
-      await mongoose.disconnect();
+
+      try {
+        await mongoose.disconnect();
+      } catch (disconnectError) {
+        console.error(
+          "Database cleanup failed:",
+          disconnectError.message
+        );
+      }
+
       process.exit(1);
     });
 
@@ -46,8 +55,19 @@ const startServer = async () => {
 
     process.on("SIGINT", () => shutdown("SIGINT"));
     process.on("SIGTERM", () => shutdown("SIGTERM"));
+
   } catch (error) {
     console.error("Server startup failed:", error.message);
+
+    try {
+      await mongoose.disconnect();
+    } catch (disconnectError) {
+      console.error(
+        "Database cleanup failed:",
+        disconnectError.message
+      );
+    }
+
     process.exit(1);
   }
 };

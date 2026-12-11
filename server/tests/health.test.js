@@ -31,4 +31,49 @@ describe("Health API", () => {
     expect(response.status).toBe(400);
     expect(response.body.success).toBe(false);
   });
+
+  it("should handle CORS preflight requests", async () => {
+  const origin = process.env.CLIENT_URL;
+
+  const response = await request(app)
+    .options("/api/health")
+    .set("Origin", origin)
+    .set("Access-Control-Request-Method", "GET");
+
+  expect(response.status).toBe(204);
+
+  expect(
+    response.headers["access-control-allow-origin"]
+  ).toBe(origin);
+
+  expect(
+    response.headers["access-control-allow-credentials"]
+  ).toBe("true");
+});
+
+it("should include security headers", async () => {
+  const response = await request(app)
+    .get("/api/health");
+
+  expect(
+    response.headers["x-content-type-options"]
+  ).toBe("nosniff");
+
+  expect(
+    response.headers["x-powered-by"]
+  ).toBeUndefined();
+});
+
+it("should return 503 when the database is unavailable", async () => {
+  const response = await request(app)
+    .get("/api/health/db");
+
+  expect(response.status).toBe(503);
+  expect(response.body.success).toBe(false);
+
+  expect(response.body.message).toBe(
+    "Database is unavailable"
+  );
+});
+
 });

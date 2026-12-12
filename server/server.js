@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-
+import User from "./models/User.js";
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import { validateEnv } from "./config/env.js";
@@ -11,7 +11,7 @@ const startServer = async () => {
     validateEnv();
 
     await connectDB();
-
+    await User.init();
     const server = app.listen(PORT, () => {
       console.log(
         `JobFlow API running at http://localhost:${PORT}`

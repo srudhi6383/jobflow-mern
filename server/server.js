@@ -3,6 +3,7 @@ import User from "./models/User.js";
 import app from "./app.js";
 import connectDB from "./config/db.js";
 import { validateEnv } from "./config/env.js";
+import Application from "./models/Application.js";
 
 const PORT = Number(process.env.PORT || 5000);
 
@@ -11,7 +12,11 @@ const startServer = async () => {
     validateEnv();
 
     await connectDB();
-    await User.init();
+
+    await Promise.all([
+      User.init(),
+      Application.init(),
+    ]);
     const server = app.listen(PORT, () => {
       console.log(
         `JobFlow API running at http://localhost:${PORT}`

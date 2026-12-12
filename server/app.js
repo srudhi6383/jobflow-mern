@@ -11,6 +11,7 @@ import authRoutes from "./routes/auth.routes.js";
 import csrfProtection from "./middleware/csrf.middleware.js";
 import notFound from "./middleware/notFound.js";
 import errorHandler from "./middleware/errorHandler.js";
+import applicationRoutes from "./routes/application.routes.js";
 
 const app = express();
 
@@ -89,11 +90,10 @@ app.get("/api/health/db", async (req, res) => {
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
+app.use("/api/applications", applicationRoutes);
 
-// Unknown routes
+
 app.use(notFound);
-
-// Global error handler
 app.use(errorHandler);
 
 export default app;

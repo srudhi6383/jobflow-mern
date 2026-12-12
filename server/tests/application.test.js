@@ -611,4 +611,37 @@ describe("Application security", () => {
 
     expect(response.status).toBe(403);
   });
+
+  // Test 29
+  it("should clear previously scheduled dates", async () => {
+  const created = await createApplication(userA, {
+    ...demoApplication,
+    interviewDate: new Date().toISOString(),
+    followUpDate: new Date().toISOString(),
+  });
+
+  expect(created.status).toBe(201);
+
+  const response = await updateApplication(
+    userA,
+    created.body.data._id,
+    {
+      interviewDate: null,
+      followUpDate: null,
+    }
+  );
+
+  expect(response.status).toBe(200);
+  expect(response.body.data.interviewDate).toBeNull();
+  expect(response.body.data.followUpDate).toBeNull();
+
+  const stored = await userA.get(
+    `/api/applications/${created.body.data._id}`
+  );
+
+  expect(stored.status).toBe(200);
+  expect(stored.body.data.interviewDate).toBeNull();
+  expect(stored.body.data.followUpDate).toBeNull();
+});
+
 });

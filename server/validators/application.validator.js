@@ -7,6 +7,7 @@ import {
   PRIORITIES,
   APPLICATION_SORT_FIELDS,
 } from "../utils/constants.js";
+import isISO8601 from "validator/lib/isISO8601.js";
 
 const applicationFields = (isUpdate = false) => [
   body("company")
@@ -88,15 +89,27 @@ const applicationFields = (isUpdate = false) => [
       }
     }),
 
-  ...["appliedDate", "interviewDate", "followUpDate"].map(
-    (field) =>
+  ...["appliedDate", "interviewDate", "followUpDate"]
+    .map((field) =>
       body(field)
-        .optional({ values: "null" })
-        .isISO8601({ strict: true })
-        .withMessage(`${field} must be a valid ISO date`)
+        .optional()
+        .custom((value) => {
+          if (value === null) return true;
+
+          return (
+            typeof value === "string" &&
+            isISO8601(value, { strict: true }) &&
+            !Number.isNaN(new Date(value).getTime())
+          );
+        })
+        .withMessage(
+          `${field} must be a valid ISO date or null`
+        )
         .bail()
-        .toDate()
-  ),
+        .customSanitizer((value) =>
+          value === null ? null : new Date(value)
+        )
+    ),
 
   body("contactName")
     .optional()

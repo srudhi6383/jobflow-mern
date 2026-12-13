@@ -46,7 +46,7 @@ export default function Pagination({
         >
           {[5, 10, 20, 50].map((value) => (
             <option key={value} value={value}>
-              {value} / page
+              {value} entries
             </option>
           ))}
         </select>

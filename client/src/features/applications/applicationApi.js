@@ -2,6 +2,48 @@ import { baseApi } from "../../api/baseApi";
 
 export const applicationApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    getAllApplications: builder.query({
+      async queryFn(
+        _arg,
+        _api,
+        _extraOptions,
+        fetchWithBQ
+      ) {
+        const applications = [];
+
+        let page = 1;
+        let hasNextPage = true;
+
+        while (hasNextPage) {
+          const response = await fetchWithBQ({
+            url: "/applications",
+            params: {
+              page,
+              limit: 100,
+              sortBy: "createdAt",
+              sortOrder: "desc",
+            },
+          });
+
+          if (response.error) {
+            return { error: response.error };
+          }
+
+          applications.push(...response.data.data);
+
+          hasNextPage =
+            response.data.pagination.hasNextPage;
+
+          page += 1;
+        }
+
+        return { data: applications };
+      },
+
+      providesTags: [
+        { type: "Application", id: "LIST" },
+      ],
+    }),
     getApplications: builder.query({
       query: (params = {}) => ({
         url: "/applications",
@@ -18,12 +60,12 @@ export const applicationApi = baseApi.injectEndpoints({
       providesTags: (result) =>
         result
           ? [
-              ...result.data.map(({ _id }) => ({
-                type: "Application",
-                id: _id,
-              })),
-              { type: "Application", id: "LIST" },
-            ]
+            ...result.data.map(({ _id }) => ({
+              type: "Application",
+              id: _id,
+            })),
+            { type: "Application", id: "LIST" },
+          ]
           : [{ type: "Application", id: "LIST" }],
     }),
 
@@ -48,9 +90,9 @@ export const applicationApi = baseApi.injectEndpoints({
         error
           ? []
           : [
-              { type: "Application", id: "LIST" },
-              "Dashboard",
-            ],
+            { type: "Application", id: "LIST" },
+            "Dashboard",
+          ],
     }),
 
     updateApplication: builder.mutation({
@@ -64,10 +106,10 @@ export const applicationApi = baseApi.injectEndpoints({
         error
           ? []
           : [
-              { type: "Application", id },
-              { type: "Application", id: "LIST" },
-              "Dashboard",
-            ],
+            { type: "Application", id },
+            { type: "Application", id: "LIST" },
+            "Dashboard",
+          ],
     }),
 
     deleteApplication: builder.mutation({
@@ -80,15 +122,16 @@ export const applicationApi = baseApi.injectEndpoints({
         error
           ? []
           : [
-              { type: "Application", id },
-              { type: "Application", id: "LIST" },
-              "Dashboard",
-            ],
+            { type: "Application", id },
+            { type: "Application", id: "LIST" },
+            "Dashboard",
+          ],
     }),
   }),
 });
 
 export const {
+  useGetAllApplicationsQuery,
   useGetApplicationsQuery,
   useGetApplicationByIdQuery,
   useCreateApplicationMutation,

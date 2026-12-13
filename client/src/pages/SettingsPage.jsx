@@ -1,12 +1,13 @@
-﻿import { useDispatch } from "react-redux";
+﻿import { useState } from "react";
+import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
 
 import {
   UserRound,
-  ShieldCheck,
   LogOut,
-  Globe,
-  Info,
+  Settings,
+  CalendarDays,
+  BriefcaseBusiness,
   LoaderCircle,
 } from "lucide-react";
 
@@ -21,46 +22,60 @@ import {
 
 import Loader from "../components/common/Loader";
 
-import {
-  formatDateOnly,
-} from "../utils/formatDate";
+import { formatDate } from "../utils/formatDate";
+import { getErrorMessage } from "../utils/getErrorMessage";
 
-import {
-  getErrorMessage,
-} from "../utils/getErrorMessage";
-
-function InfoRow({ label, value }) {
+function ProfileField({ label, value, icon: Icon }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 py-4 last:border-0">
-      <span className="text-sm text-slate-500">
+    <div className="min-w-0 space-y-2">
+      <p className="text-sm font-medium text-slate-700">
         {label}
-      </span>
+      </p>
 
-      <span className="break-all text-sm font-medium text-slate-800">
-        {value}
-      </span>
+      <div className="flex min-h-12 items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+        {Icon && (
+          <Icon
+            size={18}
+            className="shrink-0 text-slate-400"
+            aria-hidden="true"
+          />
+        )}
+
+        <span className="min-w-0 break-all text-sm text-slate-700">
+          {value || "—"}
+        </span>
+      </div>
     </div>
   );
 }
 
 function SettingsSection({
   title,
+  description,
   icon: Icon,
   children,
 }) {
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-      <div className="mb-4 flex items-center gap-3">
-        <div className="rounded-xl bg-primary-50 p-3 text-primary-600">
-          <Icon size={22} />
+    <section className="rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="flex items-center gap-4 border-b border-slate-100 p-5 sm:p-6">
+        <div className="shrink-0 rounded-xl bg-primary-50 p-3 text-primary-600">
+          <Icon size={22} aria-hidden="true" />
         </div>
 
-        <h2 className="text-lg font-semibold text-slate-900">
-          {title}
-        </h2>
+        <div>
+          <h2 className="text-lg font-semibold text-slate-900">
+            {title}
+          </h2>
+
+          <p className="mt-1 text-sm text-slate-500">
+            {description}
+          </p>
+        </div>
       </div>
 
-      {children}
+      <div className="p-5 sm:p-6">
+        {children}
+      </div>
     </section>
   );
 }
@@ -68,6 +83,9 @@ function SettingsSection({
 export default function SettingsPage() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
+  const [confirmLogout, setConfirmLogout] =
+    useState(false);
 
   const {
     data: user,
@@ -97,19 +115,25 @@ export default function SettingsPage() {
   };
 
   if (isLoading) {
-    return <Loader message="Loading your profile..." />;
+    return (
+      <Loader message="Loading your profile..." />
+    );
   }
 
   if (isError || !user) {
     return (
-      <div className="rounded-xl bg-red-50 p-6 text-center">
+      <div
+        role="alert"
+        className="rounded-xl bg-red-50 p-6 text-center"
+      >
         <p className="text-sm text-red-700">
           {getErrorMessage(error)}
         </p>
 
         <button
+          type="button"
           onClick={() => refetch()}
-          className="mt-4 rounded-lg bg-primary-600 px-4 py-2 text-sm text-white"
+          className="mt-4 rounded-lg bg-primary-600 px-4 py-2 text-sm text-white hover:bg-primary-700"
         >
           Try again
         </button>
@@ -126,29 +150,31 @@ export default function SettingsPage() {
       .join("")
       .toUpperCase() || "U";
 
-  const timezone =
-    Intl.DateTimeFormat()
-      .resolvedOptions()
-      .timeZone;
-
   return (
     <div className="mx-auto max-w-4xl space-y-6">
+
+      {/* Page heading */}
+
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Settings
         </h1>
 
         <p className="mt-2 text-sm text-slate-500">
-          Manage your account and workspace information.
+          Manage your personal information and
+          account.
         </p>
       </div>
 
+      {/* Personal information */}
+
       <SettingsSection
-        title="My profile"
+        title="Personal information"
+        description="View your profile and account details."
         icon={UserRound}
       >
-        <div className="mb-5 flex flex-wrap items-center gap-4 rounded-xl bg-slate-50 p-5">
-          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-primary-600 text-2xl font-bold text-white">
+        <div className="mb-6 flex flex-wrap items-center gap-4">
+          <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-full bg-primary-600 text-2xl font-bold text-white shadow-sm">
             {initials}
           </div>
 
@@ -161,134 +187,139 @@ export default function SettingsPage() {
               {user.email}
             </p>
 
-            <p className="mt-2 text-xs font-semibold text-green-600">
-              Active account
-            </p>
+            <div className="mt-2 flex items-center gap-1.5">
+              <span className="h-2 w-2 rounded-full bg-green-500" />
+
+              <span className="text-xs font-medium text-green-600">
+                Active account
+              </span>
+            </div>
           </div>
         </div>
 
-        <InfoRow
-          label="Full name"
-          value={user.name}
-        />
+        <div className="grid grid-cols-1 gap-5 border-t border-slate-100 pt-6 sm:grid-cols-2">
+          <ProfileField
+            label="Full name"
+            value={user.name}
+          />
 
-        <InfoRow
-          label="Email address"
-          value={user.email}
-        />
+          <ProfileField
+            label="Email address"
+            value={user.email}
+          />
 
-        <InfoRow
-          label="Member since"
-          value={formatDateOnly(user.createdAt)}
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Account security"
-        icon={ShieldCheck}
-      >
-        <InfoRow
-          label="Authentication method"
-          value="JWT authentication"
-        />
-
-        <InfoRow
-          label="Session storage"
-          value="HTTP-only cookie"
-        />
-
-        <InfoRow
-          label="Password protection"
-          value="Bcrypt hashing"
-        />
-
-        <InfoRow
-          label="Session validity"
-          value="Up to 7 days"
-        />
-
-        <div className="mt-4 rounded-xl bg-green-50 p-4 text-sm leading-relaxed text-green-700">
-          Your authentication token is stored in an
-          HTTP-only cookie instead of browser
-          localStorage.
+          <div className="sm:col-span-2">
+            <ProfileField
+              label="Member since"
+              value={formatDate(user.createdAt)}
+              icon={CalendarDays}
+            />
+          </div>
         </div>
       </SettingsSection>
 
-      <SettingsSection
-        title="Workspace information"
-        icon={Globe}
-      >
-        <InfoRow
-          label="Application"
-          value="JobFlow"
-        />
-
-        <InfoRow
-          label="Timezone"
-          value={timezone}
-        />
-
-        <InfoRow
-          label="Language"
-          value="English"
-        />
-
-        <InfoRow
-          label="Date format"
-          value="Day Month Year"
-        />
-      </SettingsSection>
+      {/* Account management */}
 
       <SettingsSection
-        title="About JobFlow"
-        icon={Info}
+        title="Account management"
+        description="Manage your current session."
+        icon={Settings}
       >
-        <p className="text-sm leading-relaxed text-slate-600">
-          JobFlow is a full-stack job application
-          management platform designed to help job
-          seekers organize opportunities, track
-          application statuses, schedule interviews
-          and analyze their job search progress.
-        </p>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h3 className="text-sm font-semibold text-slate-900">
+              Sign out
+            </h3>
 
-        <InfoRow
-          label="Version"
-          value="1.0.0"
-        />
+            <p className="mt-1 text-sm text-slate-500">
+              Sign out of JobFlow on this device.
+            </p>
+          </div>
 
-        <InfoRow
-          label="Technology"
-          value="MongoDB, Express, React, Node.js"
-        />
-      </SettingsSection>
-
-      <SettingsSection
-        title="Session management"
-        icon={LogOut}
-      >
-        <p className="mb-4 text-sm text-slate-500">
-          Sign out of your current JobFlow session.
-        </p>
-
-        <button
-          onClick={handleLogout}
-          disabled={logoutState.isLoading}
-          className="flex items-center gap-2 rounded-xl border border-red-200 px-5 py-3 text-sm font-semibold text-red-600 hover:bg-red-50 disabled:opacity-50"
-        >
-          {logoutState.isLoading ? (
-            <LoaderCircle
-              size={18}
-              className="animate-spin"
-            />
-          ) : (
-            <LogOut size={18} />
+          {!confirmLogout && (
+            <button
+              type="button"
+              onClick={() => setConfirmLogout(true)}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
+            >
+              <LogOut size={18} />
+              Sign out
+            </button>
           )}
+        </div>
 
-          {logoutState.isLoading
-            ? "Signing out..."
-            : "Sign out"}
-        </button>
+        {/* Logout confirmation */}
+
+        {confirmLogout && (
+          <div className="mt-5 rounded-xl border border-red-100 bg-red-50 p-4">
+            <h4 className="text-sm font-semibold text-slate-900">
+              Are you sure you want to sign out?
+            </h4>
+
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">
+              Your applications and saved information
+              will remain available when you sign in
+              again.
+            </p>
+
+            <div className="mt-4 flex flex-wrap justify-end gap-3">
+              <button
+                type="button"
+                onClick={() => setConfirmLogout(false)}
+                disabled={logoutState.isLoading}
+                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                onClick={handleLogout}
+                disabled={logoutState.isLoading}
+                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+              >
+                {logoutState.isLoading ? (
+                  <LoaderCircle
+                    size={16}
+                    className="animate-spin"
+                  />
+                ) : (
+                  <LogOut size={16} />
+                )}
+
+                {logoutState.isLoading
+                  ? "Signing out..."
+                  : "Yes, sign out"}
+              </button>
+            </div>
+          </div>
+        )}
       </SettingsSection>
+
+      {/* Application footer */}
+
+      <footer className="py-6 text-center">
+        <div className="flex items-center justify-center gap-2 text-slate-500">
+          <BriefcaseBusiness size={18} />
+
+          <span className="text-sm font-semibold">
+            JobFlow
+          </span>
+        </div>
+
+        <p className="mt-2 text-xs text-slate-400">
+          Your career journey, organized.
+        </p>
+
+        <p className="mt-1 text-xs text-slate-400">
+          Version 1.0.0
+        </p>
+
+        <p className="mt-3 text-xs text-slate-400">
+          &copy; {new Date().getFullYear()} JobFlow.
+          All rights reserved.
+        </p>
+      </footer>
     </div>
   );
 }

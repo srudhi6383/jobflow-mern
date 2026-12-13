@@ -31,8 +31,6 @@ Developed as part of the Frigga Cloud Software Developer Internship assessment.
 - [Performance Optimization](#performance-optimization)
 - [AI-Assisted Development with Code0](#ai-assisted-development-with-code0)
 - [Design Decisions and Known Limitations](#design-decisions-and-known-limitations)
-- [Future Enhancements](#future-enhancements)
-- [Author](#author)
 
 ---
 
@@ -716,16 +714,4 @@ Detailed prompts, findings, implementation decisions, and verification evidence 
 
 ---
 
-## Future Enhancements
-
-- Profile editing and password management.
-- Email and push notification reminders.
-- Calendar integration.
-- Dedicated interview history.
-- Resume and document attachments.
-- Advanced historical analytics.
-- Export applications to CSV.
-- Frontend automated testing.
-- Refresh-token rotation and session revocation.
-- Dedicated scheduled-events API.
 

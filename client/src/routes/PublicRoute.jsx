@@ -19,18 +19,24 @@ export default function PublicRoute() {
     refetchOnMountOrArgChange: true,
   });
 
-  if (isLoading || isFetching) {
+  if (
+    !user &&
+    (isLoading || isFetching)
+  ) {
     return (
       <Loader
-        fullScreen
         message="Checking your session..."
+        fullScreen
       />
     );
   }
 
   if (user && !isError) {
     return (
-      <Navigate to="/dashboard" replace />
+      <Navigate
+        to="/dashboard"
+        replace
+      />
     );
   }
 

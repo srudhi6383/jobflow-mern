@@ -21,36 +21,42 @@ export default function ProtectedRoute() {
     refetchOnMountOrArgChange: true,
   });
 
-  if (isLoading || isFetching) {
+  if (isError && error?.status === 401) {
+    return <Navigate to="/login" replace />;
+  }
+
+  if (
+    !user &&
+    (isLoading || isFetching)
+  ) {
     return (
       <Loader
-        fullScreen
         message="Checking your session..."
+        fullScreen
       />
     );
   }
 
-  if (error?.status === 401) {
-    return <Navigate to="/login" replace />;
-  }
-
-  if (isError || !user) {
+  if (!user) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center">
-        <h2 className="text-xl font-semibold">
-          Unable to verify your session
-        </h2>
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+        <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
+          <h2 className="text-xl font-semibold text-slate-900">
+            Unable to verify your session
+          </h2>
 
-        <p className="text-sm text-slate-500">
-          Please check your connection and try again.
-        </p>
+          <p className="mt-3 text-sm text-slate-500">
+            Please check your connection and try
+            again.
+          </p>
 
-        <button
-          onClick={() => refetch()}
-          className="rounded-lg bg-primary-600 px-5 py-2 text-white"
-        >
-          Try again
-        </button>
+          <button
+            onClick={() => refetch()}
+            className="mt-5 rounded-xl bg-primary-600 px-5 py-3 text-sm font-semibold text-white hover:bg-primary-700"
+          >
+            Try again
+          </button>
+        </div>
       </div>
     );
   }

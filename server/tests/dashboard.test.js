@@ -407,4 +407,117 @@ describe("Dashboard Statistics API", () => {
 
     expect(response.status).toBe(401);
   });
+
+  // Test 11
+  it("should include upcoming interviews regardless of active application stage", async () => {
+    const tomorrow = new Date(
+      Date.now() + 24 * 60 * 60 * 1000
+    );
+
+    const created = await createApplication(
+      userA,
+      {
+        company: "Interview Test Company",
+        position: "React Developer",
+        status: "Applied",
+        interviewDate: tomorrow.toISOString(),
+      }
+    );
+
+    expect(created.status).toBe(201);
+
+    const response = await userA.get(
+      "/api/dashboard/stats"
+    );
+
+    expect(response.status).toBe(200);
+
+    const data = response.body.data;
+
+    expect(data.upcomingInterviews).toHaveLength(1);
+
+    expect(data.upcomingInterviews[0].company)
+      .toBe("Interview Test Company");
+
+    expect(data.upcomingInterviews[0].status)
+      .toBe("Applied");
+
+    expect(data.summary.interviews).toBe(0);
+
+    expect(data.summary.applied).toBe(1);
+  });
+
+  // Test 12
+  it("should exclude interviews for rejected and withdrawn applications", async () => {
+    const tomorrow = new Date(
+      Date.now() + 24 * 60 * 60 * 1000
+    );
+
+    for (const status of ["Rejected", "Withdrawn"]) {
+      const created = await createApplication(
+        userA,
+        {
+          company: `${status} Company`,
+          position: "Frontend Developer",
+          status,
+          interviewDate: tomorrow.toISOString(),
+        }
+      );
+
+      expect(created.status).toBe(201);
+    }
+
+    const response = await userA.get(
+      "/api/dashboard/stats"
+    );
+
+    expect(response.status).toBe(200);
+
+    const data = response.body.data;
+
+    expect(data.summary.totalApplications).toBe(2);
+
+    expect(data.summary.rejected).toBe(1);
+
+    expect(data.summary.withdrawn).toBe(1);
+
+    expect(data.upcomingInterviews).toHaveLength(0);
+  });
+
+  // Test 13
+  it("should exclude follow-ups for rejected and withdrawn applications", async () => {
+    const tomorrow = new Date(
+      Date.now() + 24 * 60 * 60 * 1000
+    );
+
+    for (const status of ["Rejected", "Withdrawn"]) {
+      const created = await createApplication(
+        userA,
+        {
+          company: `${status} Follow-up Company`,
+          position: "React Developer",
+          status,
+          followUpDate: tomorrow.toISOString(),
+        }
+      );
+
+      expect(created.status).toBe(201);
+    }
+
+    const response = await userA.get(
+      "/api/dashboard/stats"
+    );
+
+    expect(response.status).toBe(200);
+
+    const data = response.body.data;
+
+    expect(data.summary.totalApplications).toBe(2);
+
+    expect(data.summary.rejected).toBe(1);
+
+    expect(data.summary.withdrawn).toBe(1);
+
+    expect(data.upcomingFollowUps).toHaveLength(0);
+  });
 });

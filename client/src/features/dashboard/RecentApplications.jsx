@@ -5,7 +5,7 @@ import StatusBadge from "../../components/common/StatusBadge";
 import EmptyState from "../../components/common/EmptyState";
 
 import {
-  formatDate,
+  formatDateOnly,
 } from "../../utils/formatDate";
 
 export default function RecentApplications({
@@ -84,7 +84,7 @@ export default function RecentApplications({
                   </td>
 
                   <td className="whitespace-nowrap px-5 py-4 text-slate-500">
-                    {formatDate(item.createdAt)}
+                    {formatDateOnly(item.createdAt)}
                   </td>
                 </tr>
               ))}

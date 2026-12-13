@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { Outlet } from "react-router-dom";
 
 import Sidebar from "./Sidebar";
 import Header from "./Header";
+import Loader from "../common/Loader";
 
 export default function AppLayout() {
   const [sidebarOpen, setSidebarOpen] =
@@ -21,7 +22,13 @@ export default function AppLayout() {
         />
 
         <main className="mx-auto max-w-400 p-4 sm:p-6 lg:p-8">
-          <Outlet />
+          <Suspense
+            fallback={
+              <Loader message="Loading page..." />
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

@@ -10,7 +10,7 @@ import {
 import StatusBadge from "../../components/common/StatusBadge";
 
 import {
-  formatDate,
+  formatDateOnly,
 } from "../../utils/formatDate";
 
 import {
@@ -92,7 +92,7 @@ export default function InterviewCard({
             size={17}
             className="text-slate-400"
           />
-          {formatDate(date)}
+          {formatDateOnly(date)}
         </div>
 
         <div className="flex items-center gap-3">

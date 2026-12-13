@@ -9,7 +9,7 @@ import StatusBadge from "../../components/common/StatusBadge";
 import EmptyState from "../../components/common/EmptyState";
 
 import {
-  formatDate,
+  formatDateOnly,
 } from "../../utils/formatDate";
 
 const priorityStyles = {
@@ -129,7 +129,7 @@ export default function ApplicationTable({
                 </td>
 
                 <td className="whitespace-nowrap px-4 py-4 text-slate-600">
-                  {formatDate(application.appliedDate)}
+                  {formatDateOnly(application.appliedDate)}
                 </td>
 
                 <td className="px-4 py-4">

@@ -82,7 +82,9 @@ export const getDashboardStats = async (userId) => {
     // Upcoming interviews within seven days
     Application.find({
       user,
-      status: "Interview",
+      status: {
+        $nin: ["Rejected", "Withdrawn"],
+      },
       interviewDate: {
         $gte: now,
         $lte: nextSevenDays,

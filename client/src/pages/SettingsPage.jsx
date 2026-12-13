@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 
 import toast from "react-hot-toast";
-
+import Modal from "../components/common/Modal";
 import { baseApi } from "../api/baseApi";
 
 import {
@@ -236,38 +236,49 @@ export default function SettingsPage() {
             </p>
           </div>
 
-          {!confirmLogout && (
-            <button
-              type="button"
-              onClick={() => setConfirmLogout(true)}
-              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
-            >
-              <LogOut size={18} />
-              Sign out
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setConfirmLogout(true)}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl border border-red-200 px-5 py-2.5 text-sm font-semibold text-red-600 transition-colors hover:bg-red-50"
+          >
+            <LogOut size={18} />
+            Sign out
+          </button>
         </div>
+      </SettingsSection>
 
-        {/* Logout confirmation */}
+      {/* Logout confirmation modal */}
 
-        {confirmLogout && (
-          <div className="mt-5 rounded-xl border border-red-100 bg-red-50 p-4">
-            <h4 className="text-sm font-semibold text-slate-900">
-              Are you sure you want to sign out?
-            </h4>
+      {confirmLogout && (
+        <Modal
+          title="Confirm sign out"
+          size="sm"
+          onClose={() => setConfirmLogout(false)}
+          isBusy={logoutState.isLoading}
+        >
+          <div className="space-y-5">
+            <div className="flex flex-col items-center text-center">
+              <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-full bg-red-100 text-red-600">
+                <LogOut size={26} />
+              </div>
 
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              Your applications and saved information
-              will remain available when you sign in
-              again.
-            </p>
+              <h3 className="text-lg font-semibold text-slate-900">
+                Are you sure you want to sign out?
+              </h3>
 
-            <div className="mt-4 flex flex-wrap justify-end gap-3">
+              <p className="mt-2 text-sm leading-relaxed text-slate-500">
+                Your applications and saved information
+                will remain available when you sign in
+                again.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-3 pt-2">
               <button
                 type="button"
                 onClick={() => setConfirmLogout(false)}
                 disabled={logoutState.isLoading}
-                className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
+                className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -276,7 +287,7 @@ export default function SettingsPage() {
                 type="button"
                 onClick={handleLogout}
                 disabled={logoutState.isLoading}
-                className="inline-flex items-center justify-center gap-2 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white transition-colors hover:bg-red-700 disabled:opacity-50"
               >
                 {logoutState.isLoading ? (
                   <LoaderCircle
@@ -289,12 +300,12 @@ export default function SettingsPage() {
 
                 {logoutState.isLoading
                   ? "Signing out..."
-                  : "Yes, sign out"}
+                  : "Sign out"}
               </button>
             </div>
           </div>
-        )}
-      </SettingsSection>
+        </Modal>
+      )}
 
       {/* Application footer */}
 

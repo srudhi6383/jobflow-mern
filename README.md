@@ -16,6 +16,23 @@ Developed as part of the Frigga Cloud Software Developer Internship assessment.
 
 ---
 
+## Live Demo
+
+JobFlow is deployed and publicly accessible.
+
+| Component | URL |
+|---|---|
+| Live Application | [Launch JobFlow](https://jobflow-mern-rho.vercel.app) |
+| Backend API | [API Health Check](https://jobflow-api-hhmy.onrender.com/api/health) |
+| Database Health | [Database Health Check](https://jobflow-api-hhmy.onrender.com/api/health/db) |
+| Source Code | [GitHub Repository](https://github.com/srudhi6383/jobflow-mern) |
+
+Users can register a new account and explore all application features directly without installing the project locally.
+
+**Note:** The backend is hosted on Render's free tier. The initial request may experience a short delay if the service is waking up after inactivity.
+
+---
+
 ## Table of Contents
 
 - [Features](#features)
@@ -694,6 +711,54 @@ Detailed prompts, findings, implementation decisions, and verification evidence 
 
 ---
 
+## Deployment
+
+JobFlow is deployed using a cloud-based architecture.
+
+| Component | Hosting Platform |
+|---|---|
+| React Frontend | Vercel |
+| Express Backend | Render |
+| Database | MongoDB Atlas |
+| Source Control | GitHub |
+
+### Production Architecture
+
+```mermaid
+flowchart LR
+    A[User Browser] --> B[Vercel Frontend]
+    B -->|Same-origin API Proxy| C[Render Backend]
+    C --> D[(MongoDB Atlas)]
+```
+
+### Production Configuration
+
+- Vercel API rewrites forward API requests to the Render backend.
+- React Router navigation and direct URL access are supported.
+- HTTP-only authentication cookies are retained in production.
+- HTTPS and secure production cookies are enabled.
+- Production environment variables are managed through hosting dashboards.
+- MongoDB Atlas provides persistent cloud database storage.
+- The deployed application operates independently of local development servers.
+
+### Production Verification
+
+The deployed application was manually verified for:
+
+- User registration and login.
+- Authentication persistence after page refresh.
+- Application creation, editing, deletion, searching and filtering.
+- Interview and follow-up scheduling.
+- Dashboard and analytics updates.
+- Logout and subsequent login.
+- Data persistence across browser sessions.
+- User-specific data isolation.
+- Direct route access and page refreshes.
+
+All 21 production verification checks passed.
+
+---
+
 ## Design Decisions and Known Limitations
 
 - **Authentication:** JWTs expire after seven days. Logout clears the browser cookie but does not revoke previously copied tokens before expiration.
@@ -710,7 +775,7 @@ Detailed prompts, findings, implementation decisions, and verification evidence 
 
 - **Testing:** Automated tests focus on backend integration. Frontend functionality is verified through manual testing, linting, and production builds.
 
-- **Deployment:** The repository is configured for local development. Production deployment requires HTTPS, appropriate CORS configuration, cookie settings, environment variables, and trusted proxy configuration where applicable. Separate cross-site frontend and backend deployments may require changes to the authentication cookie strategy.
+- **Deployment:** The application is deployed using Vercel, Render, and MongoDB Atlas. A same-origin API proxy supports cookie-based authentication. The free-tier backend may experience cold-start delays after periods of inactivity.
 
 ---
 
